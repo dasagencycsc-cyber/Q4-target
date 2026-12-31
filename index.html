@@ -165,6 +165,12 @@
         <button id="closeEditModalBtn" type="button" class="touch-target flex items-center justify-center text-slate-400 hover:text-slate-700 font-bold rounded-lg cursor-pointer">✕</button>
       </div>
 
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-1.5">
+        <label for="modalQ4Target" class="block text-xs font-bold text-indigo-900">Edit Dealer Q4 Target (₹)</label>
+        <div class="flex gap-2"><input id="modalQ4Target" type="number" min="0" step="10000" class="min-w-0 flex-1 px-3 py-2 text-sm rounded-lg border border-indigo-200 bg-white tabular-nums" /><button id="applyDealerTargetBtn" type="button" class="px-3 py-2 text-xs font-bold rounded-lg bg-indigo-700 text-white">Apply Target</button></div>
+        <p class="text-[10px] text-indigo-800">Monthly targets rebalance in the existing Jan/Feb/Mar ratio. Collection gap updates automatically; actual collected payments stay unchanged.</p>
+      </div>
+
       <!-- Instant Reduction Preview -->
       <div class="grid grid-cols-2 gap-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums">
         <div>
@@ -218,6 +224,7 @@
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="deleteDealerBtn" type="button" class="touch-target px-3 text-xs font-semibold rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">Delete &amp; Distribute</button>
         <button id="resetDealerModalBtn" type="button" class="touch-target px-3 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">
           Reset Dealer
         </button>
@@ -858,7 +865,7 @@
 
       function pushUndoSnapshot() {
         try {
-          undoStack.push(JSON.stringify({ edits: state.edits, logs: state.logs }));
+          undoStack.push(JSON.stringify({ dealers: state.dealers, edits: state.edits, logs: state.logs }));
           if (undoStack.length > 25) undoStack.shift();
         } catch (err) {}
       }
@@ -867,8 +874,10 @@
         if (!undoStack.length) return showToast('Nothing to undo.');
         try {
           const snap = JSON.parse(undoStack.pop());
+          if (Array.isArray(snap.dealers)) state.dealers = snap.dealers;
           state.edits = snap.edits || {};
           state.logs = snap.logs || [];
+          populateEntrySelect();
           saveState();
           refreshAll();
           if (editingRank !== null) openDealerModal(editingRank);
@@ -1167,6 +1176,7 @@
         if (!d) return;
         editingRank = rank;
         const e = getEdit(rank);
+        document.getElementById('modalQ4Target').value = toNum(d.q4, 0);
         document.getElementById('editModalTier').textContent = d.tier;
         document.getElementById('editModalTitle').textContent = `#${d.rank} ${d.dealer}`;
         document.getElementById('editModalTargetMeta').textContent = `Q4 Target: ${formatINR(d.q4)} (Jan ${formatShortINR(d.jan)} · Feb ${formatShortINR(d.feb)} · Mar ${formatShortINR(d.mar)})`;
@@ -1480,6 +1490,51 @@
             inp.value = String(Math.max(0, toNum(inp.value, 0) + delta));
             syncModalToState();
           });
+        });
+
+        document.getElementById('applyDealerTargetBtn').addEventListener('click', () => {
+          if (editingRank === null) return;
+          const d = state.dealers.find((x) => x.rank === editingRank);
+          if (!d) return;
+          const next = Math.max(0, toNum(document.getElementById('modalQ4Target').value, 0));
+          pushUndoSnapshot();
+          const old = Math.max(0, toNum(d.q4, 0));
+          const weights = old > 0 ? [d.jan / old, d.feb / old, d.mar / old] : [0.30, 0.325, 0.375];
+          d.q4 = next;
+          d.jan = Math.round(next * weights[0]);
+          d.feb = Math.round(next * weights[1]);
+          d.mar = Math.max(0, next - d.jan - d.feb);
+          saveState(); refreshAll(); openDealerModal(editingRank);
+          showToast('Dealer target updated. Collection gap recalculated automatically.');
+        });
+
+        document.getElementById('deleteDealerBtn').addEventListener('click', () => {
+          if (editingRank === null) return;
+          const d = state.dealers.find((x) => x.rank === editingRank);
+          if (!d) return;
+          const others = state.dealers.filter((x) => x.rank !== editingRank);
+          if (!others.length) return showToast('Cannot delete the only active dealer.');
+          const e = getEdit(editingRank);
+          const amounts = { janOrd:e.janOrd, febOrd:e.febOrd, marOrd:e.marOrd, janCol:e.janCol, febCol:e.febCol, marCol:e.marCol };
+          const total = Object.values(amounts).reduce((a,b)=>a+b,0);
+          if (!confirm(`Delete ${d.dealer}? Its ${formatINR(total)} in orders and collections will be distributed equally across the ${others.length} remaining dealers. The dealer target itself will be removed.`)) return;
+          pushUndoSnapshot();
+          for (const [field, amount] of Object.entries(amounts)) {
+            const each = Math.floor(amount / others.length);
+            let remainder = amount - each * others.length;
+            others.forEach((dealer) => {
+              const targetEdit = ensureEdit(dealer.rank);
+              targetEdit[field] = toNum(targetEdit[field], 0) + each + (remainder-- > 0 ? 1 : 0);
+            });
+          }
+          state.dealers = others;
+          delete state.edits[editingRank];
+          state.logs = state.logs.filter((log) => toNum(log.rank, -1) !== editingRank && String(log.dealer || '').toLowerCase() !== d.dealer.toLowerCase());
+          const removedName = d.dealer;
+          editingRank = null;
+          document.getElementById('dealerEditModal').classList.add('hidden');
+          saveState(); populateEntrySelect(); refreshAll();
+          showToast(`${removedName} deleted; orders and collections distributed across ${others.length} dealers.`);
         });
 
         document.getElementById('resetDealerModalBtn').addEventListener('click', () => {
