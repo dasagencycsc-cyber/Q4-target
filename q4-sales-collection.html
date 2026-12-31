@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PHS by S Das — Q4 2027 Sales &amp; Collection (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .sticky-col { position: sticky; left: 0; z-index: 10; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  
+
+    /* PHS Q4 mobile usability layer */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+    img, canvas, svg { max-width: 100%; }
+    button, [role="button"], input[type="button"], input[type="submit"] { min-height: 42px; }
+    input, select, textarea { max-width: 100%; }
+    .overflow-x-auto, .overflow-x-scroll { max-width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior-inline: contain; }
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
+      header { padding-top: env(safe-area-inset-top, 0px); }
+      header .max-w-7xl { padding-left: .75rem !important; padding-right: .75rem !important; }
+      main, section, article, .max-w-7xl { min-width: 0; }
+      .grid { min-width: 0; }
+      .overflow-x-auto > table, .overflow-x-scroll > table {
+        min-width: 620px;
+        width: max-content;
+        max-width: none;
+      }
+      input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; font-size: 16px !important; }
+      button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+      [role="dialog"], .modal { max-height: calc(100dvh - 1rem - env(safe-area-inset-top, 0px)); overflow-y: auto; }
+      .fixed.inset-0 { overscroll-behavior: contain; }
+      .flex.flex-wrap { row-gap: .5rem; }
+      .sticky-col { left: 0; }
+      .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    }
+    @media (max-width: 380px) {
+      h1 { font-size: .9rem; line-height: 1.2rem; }
+      .text-2xl { font-size: 1.25rem; line-height: 1.65rem; }
+      .px-6 { padding-left: .875rem; padding-right: .875rem; }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Header -->
+  <header class="bg-[#1E3A5F] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#0F766E] flex items-center justify-center font-extrabold text-sm tracking-tight shadow-inner shrink-0">
+          PHS
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-lg font-bold tracking-tight leading-tight truncate">PHS by S Das — Q4 2027 Sales &amp; Collection (Mobile)</h1>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded-full">Johnson Bathware · Bankura</span>
+          </div>
+          <p class="text-[11px] text-slate-200 truncate">Jan–Mar 2027 (₹48L / ₹52L / ₹60L) · Offline Auto-Saved</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+        <button id="undoLastEditBtn" type="button" class="touch-target inline-flex items-center justify-center gap-1 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3 rounded-lg shadow-sm transition cursor-pointer shrink-0">
+          Undo Edit
+        </button>
+        <button id="openUploadBtn" type="button" class="touch-target inline-flex items-center justify-center gap-1 bg-white text-[#1E3A5F] hover:bg-slate-100 text-xs font-bold px-3 rounded-lg shadow-sm transition cursor-pointer shrink-0">
+          Upload CSV
+        </button>
+        <button id="exportCsvBtn" type="button" class="touch-target inline-flex items-center justify-center gap-1 bg-[#0F766E] hover:bg-teal-600 text-white text-xs font-semibold px-3 rounded-lg shadow-sm transition cursor-pointer shrink-0">
+          Export
+        </button>
+        <button id="safeRepairBtn" type="button" class="touch-target inline-flex items-center justify-center gap-1 bg-white/10 hover:bg-rose-600 text-white text-xs font-semibold px-2.5 rounded-lg border border-white/20 transition cursor-pointer shrink-0">
+          Repair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner (replaces alert/confirm) -->
+  <div id="toastBanner" class="hidden fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto z-50 max-w-md bg-[#1E3A5F] text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-3">
+    <span id="toastMessage" class="flex-1"></span>
+    <button id="toastCloseBtn" type="button" class="touch-target flex items-center justify-center text-slate-300 hover:text-white font-bold cursor-pointer">✕</button>
+  </div>
+
+  <!-- Safe Repair Confirmation Modal -->
+  <div id="repairModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
+      <h2 class="text-base font-bold text-[#1E3A5F]">Reset / Safe Repair Storage?</h2>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1.5">
+        This clears any corrupted or custom browser storage and reloads the verified 106 active dealers (₹1,60,00,000 Q4 target) and 27 dormant dealers.
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelRepairBtn" type="button" class="touch-target px-4 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Cancel</button>
+        <button id="confirmRepairBtn" type="button" class="touch-target px-4 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Confirm Repair</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Dealer Modal -->
+  <div id="addDealerModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto safe-bottom">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#0F766E] text-white">New Account</span>
+          <h2 class="text-base font-extrabold text-[#1E3A5F] mt-1">Add New Dealer</h2>
+          <p class="text-xs text-slate-500">Adds to the active schedule, Entry dropdown, and exports.</p>
+        </div>
+        <button id="closeAddDealerBtn" type="button" class="touch-target flex items-center justify-center text-slate-400 hover:text-slate-700 font-bold rounded-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs tabular-nums">
+        <div>
+          <label for="newDealerName" class="font-semibold text-slate-700 block mb-1">Dealer Name *</label>
+          <input id="newDealerName" type="text" placeholder="e.g. BANKURA SANITARY HUB" class="touch-target w-full px-3 rounded-lg border border-slate-300 uppercase focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="newDealerTier" class="font-semibold text-slate-700 block mb-1">Tier</label>
+            <select id="newDealerTier" class="touch-target w-full px-2.5 rounded-lg border border-slate-300 bg-white">
+              <option value="Tier A">Tier A</option>
+              <option value="Tier B">Tier B</option>
+              <option value="Tier C" selected>Tier C</option>
+              <option value="Tier D">Tier D</option>
+            </select>
+          </div>
+          <div>
+            <label for="newDealerQ4" class="font-semibold text-slate-700 block mb-1">Q4 Sales Target (₹) *</label>
+            <input id="newDealerQ4" type="number" min="0" step="1000" placeholder="e.g. 200000" class="touch-target w-full px-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700">Monthly Split (Jan / Feb / Mar)</span>
+            <button id="autoSplitNewDealerBtn" type="button" class="text-[11px] font-bold text-[#0F766E] hover:underline cursor-pointer">
+              Auto-Ramp 30/32.5/37.5%
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="newDealerJan" class="text-[10px] text-slate-500 block">Jan</label>
+              <input id="newDealerJan" type="number" min="0" step="500" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label for="newDealerFeb" class="text-[10px] text-slate-500 block">Feb</label>
+              <input id="newDealerFeb" type="number" min="0" step="500" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label for="newDealerMar" class="text-[10px] text-slate-500 block">Mar</label>
+              <input id="newDealerMar" type="number" min="0" step="500" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="newDealerOrders" class="font-semibold text-slate-700 block mb-1">Opening Orders (Jan)</label>
+            <input id="newDealerOrders" type="number" min="0" step="500" placeholder="0" class="touch-target w-full px-3 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label for="newDealerCollected" class="font-semibold text-slate-700 block mb-1">Opening Collected (Jan)</label>
+            <input id="newDealerCollected" type="number" min="0" step="500" placeholder="0" class="touch-target w-full px-3 rounded-lg border border-slate-300 border-teal-300" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="cancelAddDealerBtn" type="button" class="touch-target px-4 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Cancel</button>
+        <button id="saveAddDealerBtn" type="button" class="touch-target px-5 text-xs font-bold rounded-lg bg-[#0F766E] hover:bg-teal-700 text-white cursor-pointer">Add Dealer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile / Quick Dealer Order & Collection Edit Modal -->
+  <div id="dealerEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto safe-bottom">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <span id="editModalTier" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#1E3A5F] text-white">Tier A</span>
+          <h2 id="editModalTitle" class="text-base font-extrabold text-[#1E3A5F] mt-1">Dealer Name</h2>
+          <p id="editModalTargetMeta" class="text-xs text-slate-500 tabular-nums">Q4 Target: ₹0</p>
+        </div>
+        <button id="closeEditModalBtn" type="button" class="touch-target flex items-center justify-center text-slate-400 hover:text-slate-700 font-bold rounded-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-1.5">
+        <label for="modalQ4Target" class="block text-xs font-bold text-indigo-900">Edit Dealer Q4 Target (₹)</label>
+        <div class="flex gap-2"><input id="modalQ4Target" type="number" min="0" step="10000" class="min-w-0 flex-1 px-3 py-2 text-sm rounded-lg border border-indigo-200 bg-white tabular-nums" /><button id="applyDealerTargetBtn" type="button" class="px-3 py-2 text-xs font-bold rounded-lg bg-indigo-700 text-white">Apply Target</button></div>
+        <p class="text-[10px] text-indigo-800">Monthly targets rebalance in the existing Jan/Feb/Mar ratio. Collection gap updates automatically; actual collected payments stay unchanged.</p>
+      </div>
+
+      <!-- Instant Reduction Preview -->
+      <div class="grid grid-cols-2 gap-2.5 bg-slate-50 rounded-xl p-3 border border-slate-200 tabular-nums">
+        <div>
+          <span class="text-[10px] font-semibold uppercase text-slate-500 block">Rem. Sales Target</span>
+          <span id="editModalRemSales" class="text-sm sm:text-base font-extrabold text-sky-800">₹0</span>
+          <span id="editModalSalesDelta" class="text-[11px] font-bold text-emerald-700 block">Reduced: ₹0</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-semibold uppercase text-slate-500 block">Rem. Collection Gap</span>
+          <span id="editModalRemGap" class="text-sm sm:text-base font-extrabold text-amber-700">₹0</span>
+          <span id="editModalColDelta" class="text-[11px] font-bold text-[#0F766E] block">Reduced: ₹0</span>
+        </div>
+      </div>
+
+      <!-- Quick +/- Presets -->
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-semibold text-slate-600">Quick Adjust (Selected Month)</span>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select id="editModalMonth" class="touch-target px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+            <option value="jan">Jan</option>
+            <option value="feb">Feb</option>
+            <option value="mar">Mar</option>
+          </select>
+          <button data-delta-type="ord" data-delta="10000" type="button" class="edit-quick-btn touch-target px-2.5 text-xs font-bold rounded-lg bg-sky-100 text-sky-900 hover:bg-sky-200 cursor-pointer">+₹10k Ord</button>
+          <button data-delta-type="ord" data-delta="50000" type="button" class="edit-quick-btn touch-target px-2.5 text-xs font-bold rounded-lg bg-sky-100 text-sky-900 hover:bg-sky-200 cursor-pointer">+₹50k Ord</button>
+          <button data-delta-type="col" data-delta="10000" type="button" class="edit-quick-btn touch-target px-2.5 text-xs font-bold rounded-lg bg-teal-100 text-teal-900 hover:bg-teal-200 cursor-pointer">+₹10k Col</button>
+          <button data-delta-type="col" data-delta="50000" type="button" class="edit-quick-btn touch-target px-2.5 text-xs font-bold rounded-lg bg-teal-100 text-teal-900 hover:bg-teal-200 cursor-pointer">+₹50k Col</button>
+        </div>
+      </div>
+
+      <!-- Direct Monthly Order & Collection Inputs -->
+      <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+        <div class="space-y-1">
+          <label class="font-semibold text-slate-600 block">Jan Order</label>
+          <input id="modalJanOrd" type="number" min="0" step="500" class="modal-live-input w-full px-2.5 py-2 rounded-lg border border-slate-300" />
+          <label class="font-semibold text-[#0F766E] block pt-1">Jan Coll.</label>
+          <input id="modalJanCol" type="number" min="0" step="500" class="modal-live-input w-full px-2.5 py-2 rounded-lg border border-teal-300" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-semibold text-slate-600 block">Feb Order</label>
+          <input id="modalFebOrd" type="number" min="0" step="500" class="modal-live-input w-full px-2.5 py-2 rounded-lg border border-slate-300" />
+          <label class="font-semibold text-[#0F766E] block pt-1">Feb Coll.</label>
+          <input id="modalFebCol" type="number" min="0" step="500" class="modal-live-input w-full px-2.5 py-2 rounded-lg border border-teal-300" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-semibold text-slate-600 block">Mar Order</label>
+          <input id="modalMarOrd" type="number" min="0" step="500" class="modal-live-input w-full px-2.5 py-2 rounded-lg border border-slate-300" />
+          <label class="font-semibold text-[#0F766E] block pt-1">Mar Coll.</label>
+          <input id="modalMarCol" type="number" min="0" step="500" class="modal-live-input w-full px-2.5 py-2 rounded-lg border border-teal-300" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="deleteDealerBtn" type="button" class="touch-target px-3 text-xs font-semibold rounded-lg bg-rose-100 text-rose-800 hover:bg-rose-200 cursor-pointer">Delete &amp; Distribute</button>
+        <button id="resetDealerModalBtn" type="button" class="touch-target px-3 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">
+          Reset Dealer
+        </button>
+        <button id="doneEditModalBtn" type="button" class="touch-target px-5 text-xs font-bold rounded-lg bg-[#0F766E] hover:bg-teal-700 text-white cursor-pointer">
+          Save &amp; Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Data Modal (CSV / JSON) -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[#1E3A5F]">Upload Dealer Data (CSV / JSON)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Case-insensitive dealer matching. Supports updating targets, orders, or collections, and merging or replacing.</p>
+        </div>
+        <button id="closeUploadBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="uploadModeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Import Mode</label>
+          <select id="uploadModeSelect" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+            <option value="merge">Merge (Match by Name)</option>
+            <option value="replace">Replace Active List</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pb-2">
+            <input id="allowNewDealersCheckbox" type="checkbox" checked class="rounded border-slate-300 text-[#0F766E]" />
+            <span>Add new dealers</span>
+          </label>
+        </div>
+        <div class="flex items-end">
+          <button id="downloadSampleCsvBtn" type="button" class="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1E3A5F] border border-slate-300 transition cursor-pointer">
+            Download Sample CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="uploadFileInput" class="block text-xs font-semibold text-slate-700">Upload CSV or JSON File</label>
+        <input id="uploadFileInput" type="file" accept=".csv,.json,text/csv,application/json" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#1E3A5F] file:text-white hover:file:bg-slate-800 cursor-pointer" />
+      </div>
+
+      <div>
+        <label for="uploadPasteTextarea" class="block text-xs font-semibold text-slate-700 mb-1">Or Paste CSV / JSON Text</label>
+        <textarea id="uploadPasteTextarea" rows="5" placeholder="dealer,tier,q4_target,jan,feb,mar,orders,collected&#10;NEW MAHAPRABHU ENTERPRISE,Tier A,1650000,495000,536250,618750,200000,150000" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-[#0F766E]"></textarea>
+      </div>
+
+      <div id="uploadPreviewBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-2"></div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="cancelUploadBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Cancel</button>
+        <button id="applyUploadBtn" type="button" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] hover:bg-teal-700 text-white cursor-pointer">Validate &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-3 sm:space-y-4">
+    <!-- Compact Top KPI Strip (Always Synced) -->
+    <section aria-label="Core KPIs" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+      <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Q4 Target</p>
+        <p id="kpiTarget" class="text-base sm:text-2xl font-extrabold text-[#1E3A5F] mt-0.5 tabular-nums">₹1,60,00,000</p>
+        <p id="kpiTargetSub" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">₹1.60 Cr · Jan–Mar 2027</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">Remaining Sales Target</p>
+        <p id="kpiRemSales" class="text-base sm:text-2xl font-extrabold text-sky-800 mt-0.5 tabular-nums">₹1,60,00,000</p>
+        <p id="kpiRemSalesSub" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Booked Orders: ₹0</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">Till-Date Collected</p>
+        <p id="kpiCollected" class="text-base sm:text-2xl font-extrabold text-[#0F766E] mt-0.5 tabular-nums">₹0</p>
+        <p id="kpiCollectedSub" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Jan ₹0 · Feb ₹0 · Mar ₹0</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-sm">
+        <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500">Remaining Collection Gap</p>
+        <p id="kpiGap" class="text-base sm:text-2xl font-extrabold text-amber-700 mt-0.5 tabular-nums">₹1,60,00,000</p>
+        <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+          <div id="kpiProgressBar" class="bg-[#0F766E] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desktop Top Tab Navigation (hidden on mobile <768px) -->
+    <nav aria-label="Desktop App Tabs" class="hidden md:flex bg-white rounded-xl p-1.5 border border-slate-200 shadow-sm gap-1">
+      <button data-tab="overview" type="button" class="tab-btn touch-target flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer bg-[#1E3A5F] text-white">
+        Overview
+      </button>
+      <button data-tab="dealers" type="button" class="tab-btn touch-target flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+        Dealers (106)
+      </button>
+      <button data-tab="entry" type="button" class="tab-btn touch-target flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+        Entry &amp; Log
+      </button>
+      <button data-tab="dormant" type="button" class="tab-btn touch-target flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+        Dormant (27)
+      </button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-[#1E3A5F]">Monthly Comparison (Jan–Mar 2027)</h2>
+              <p class="text-xs text-slate-500">Target vs. Booked Orders vs. Collected Payments</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="rebalanceRampBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1E3A5F] cursor-pointer">
+                Ramp 30/32.5/37.5%
+              </button>
+              <button id="rebalanceEqualBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1E3A5F] cursor-pointer">
+                Equal Split
+              </button>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="monthlyChartCanvas"></canvas>
+            <div id="monthlyChartFallback" class="hidden h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-[#1E3A5F]">Q4 Target Controls</h2>
+          <p class="text-xs text-slate-500">Adjust the total Q4 target and rebalance proportionally across all active dealers.</p>
+
+          <div>
+            <label for="q4TargetInput" class="block text-xs font-semibold text-slate-700 mb-1">Total Q4 Sales Target (₹)</label>
+            <div class="flex gap-2">
+              <input id="q4TargetInput" type="number" min="100000" step="50000" class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+              <button id="applyTargetRebalanceBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] hover:bg-teal-700 text-white cursor-pointer">
+                Rebalance
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1 text-xs tabular-nums">
+            <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200">
+              <span class="text-slate-400 block">Jan Target</span>
+              <span id="ovJanTgt" class="font-bold text-[#1E3A5F]">₹48,00,000</span>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200">
+              <span class="text-slate-400 block">Feb Target</span>
+              <span id="ovFebTgt" class="font-bold text-[#1E3A5F]">₹52,00,000</span>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200">
+              <span class="text-slate-400 block">Mar Target</span>
+              <span id="ovMarTgt" class="font-bold text-[#1E3A5F]">₹60,00,000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100">
+          <h3 class="text-sm font-bold text-[#1E3A5F]">Tier A / B / C / D Summary</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left tabular-nums">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 font-semibold">Tier</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Dealers</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Q4 Target</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Booked Orders</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Rem. Sales</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Collected</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Collection Gap</th>
+              </tr>
+            </thead>
+            <tbody id="tierSummaryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEALERS (106) -->
+    <section id="tab-dealers" class="tab-panel hidden space-y-3">
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <input id="dealerSearch" type="search" placeholder="Search dealer name..." class="touch-target w-full sm:w-60 px-3 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+          <select id="tierFilter" class="touch-target flex-1 sm:flex-none px-3 text-sm rounded-lg border border-slate-300 bg-white">
+            <option value="ALL">All Tiers</option>
+            <option value="Tier A">Tier A</option>
+            <option value="Tier B">Tier B</option>
+            <option value="Tier C">Tier C</option>
+            <option value="Tier D">Tier D</option>
+          </select>
+          <select id="statusFilter" class="touch-target flex-1 sm:flex-none px-3 text-sm rounded-lg border border-slate-300 bg-white">
+            <option value="ALL">All Statuses</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="On Track">On Track</option>
+            <option value="Achieved">Achieved</option>
+            <option value="At Risk">At Risk</option>
+          </select>
+          <button id="dealersUploadBtn" type="button" class="touch-target px-3 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1E3A5F] border border-slate-300 cursor-pointer">
+            Upload CSV
+          </button>
+          <button id="addDealerBtn" type="button" class="touch-target px-3 text-xs font-bold rounded-lg bg-[#0F766E] hover:bg-teal-700 text-white cursor-pointer">
+            + Add Dealer
+          </button>
+        </div>
+        <span id="dealerCountLabel" class="text-xs font-medium text-slate-500">Showing 106 of 106 dealers</span>
+      </div>
+
+      <!-- Desktop Full Schedule Table (>=768px) -->
+      <div class="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto max-h-[65vh]">
+          <table class="w-full text-xs text-left border-collapse tabular-nums">
+            <thead class="bg-[#1E3A5F] text-white sticky top-0 z-20">
+              <tr>
+                <th class="py-2.5 px-2 font-semibold">#</th>
+                <th class="py-2.5 px-3 font-semibold sticky-col bg-[#1E3A5F]">Dealer</th>
+                <th class="py-2.5 px-2 font-semibold">Tier</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Q4 Target</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Jan/Feb/Mar</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Orders</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Rem. Target</th>
+                <th class="py-2.5 px-2 font-semibold text-right bg-[#0F766E]">Collected</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Coll. Gap</th>
+                <th class="py-2.5 px-2 font-semibold min-w-[115px]">Status</th>
+                <th class="py-2.5 px-2 font-semibold text-center">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="dealersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile Tappable Card List (<768px) -->
+      <div id="dealersCardList" class="md:hidden space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: QUICK ENTRY & LOG -->
+    <section id="tab-entry" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-[#1E3A5F]">Quick Entry: Payment or Order</h2>
+          <p class="text-xs text-slate-500">Orders reduce Remaining Q4 Sales Target; Payments reduce Remaining Collection Gap and raise Till-Date Collected.</p>
+
+          <div>
+            <label for="entryDealerSelect" class="block text-xs font-semibold text-slate-700 mb-1">Dealer</label>
+            <select id="entryDealerSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="entryTypeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Entry Type</label>
+              <select id="entryTypeSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="payment">Payment Collection</option>
+                <option value="order">Order / Sales</option>
+              </select>
+            </div>
+            <div>
+              <label for="entryMonthSelect" class="block text-xs font-semibold text-slate-700 mb-1">Month</label>
+              <select id="entryMonthSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="jan">jan (Jan 2027)</option>
+                <option value="feb">feb (Feb 2027)</option>
+                <option value="mar">mar (Mar 2027)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="entryAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
+              <input id="entryAmountInput" type="number" min="0" step="100" placeholder="e.g. 150000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 tabular-nums" />
+            </div>
+            <div>
+              <label for="entryModeRefInput" class="block text-xs font-semibold text-slate-700 mb-1">Mode / Ref</label>
+              <input id="entryModeRefInput" type="text" placeholder="UPI / NEFT / Cheque / PO" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="entryDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+              <input id="entryDateInput" type="date" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label for="entryNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+              <input id="entryNotesInput" type="text" placeholder="Optional remarks" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300" />
+            </div>
+          </div>
+
+          <button id="saveEntryBtn" type="button" class="w-full bg-[#0F766E] hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-lg shadow-sm transition cursor-pointer">
+            Save Entry
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div>
+                <h3 class="text-base font-bold text-[#1E3A5F]">Activity Log</h3>
+                <p id="logMeta" class="text-xs text-slate-500">0 entries · Orders ₹0 · Collected ₹0</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="logFilterSelect" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+                  <option value="ALL">All</option>
+                  <option value="payment">Payments</option>
+                  <option value="order">Orders</option>
+                </select>
+                <button id="copyWhatsappBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1E3A5F] hover:bg-slate-800 text-white cursor-pointer">
+                  Copy WhatsApp Summary
+                </button>
+              </div>
+            </div>
+            <div id="activityLogList" class="divide-y divide-slate-100 mt-2 max-h-72 overflow-y-auto">
+              <p class="text-xs text-slate-400 py-8 text-center">No entries yet.</p>
+            </div>
+          </div>
+          <div>
+            <label for="whatsappPreview" class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp Summary</label>
+            <textarea id="whatsappPreview" readonly rows="5" class="w-full px-3 py-2 text-xs rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-mono"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DORMANT & RECOVERY -->
+    <section id="tab-dormant" class="tab-panel hidden space-y-3">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-[#1E3A5F]">Dormant FY 25-26 Dealers (27 Accounts)</h2>
+          <p class="text-xs text-slate-500">Zero billing in FY 26-27 YTD. One-click Log Order routes directly to Quick Entry.</p>
+        </div>
+        <span id="dormantTotalBadge" class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full tabular-nums"></span>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left tabular-nums">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3 font-semibold">#</th>
+                <th class="py-2.5 px-3 font-semibold">Dealer Name</th>
+                <th class="py-2.5 px-3 font-semibold text-right">FY 25-26 Sales</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Q4 Recovery Target</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="dormantTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar (Mobile <768px) -->
+  <nav aria-label="Mobile Bottom Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] safe-bottom">
+    <div class="grid grid-cols-4 gap-1 px-2 py-1.5">
+      <button data-tab="overview" type="button" class="bottom-nav-btn touch-target flex flex-col items-center justify-center rounded-xl text-[11px] font-bold bg-[#1E3A5F] text-white cursor-pointer">
+        <span>Overview</span>
+      </button>
+      <button data-tab="dealers" type="button" class="bottom-nav-btn touch-target flex flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-slate-600 cursor-pointer">
+        <span>Dealers</span>
+      </button>
+      <button data-tab="entry" type="button" class="bottom-nav-btn touch-target flex flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-slate-600 cursor-pointer">
+        <span>Entry</span>
+      </button>
+      <button data-tab="dormant" type="button" class="bottom-nav-btn touch-target flex flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-slate-600 cursor-pointer">
+        <span>Dormant</span>
+      </button>
+    </div>
+  </nav>
+
+  <script id="seed-data-json" type="application/json">
+  {
+    "active": [
+      {"rank":1,"dealer":"NEW MAHAPRABHU ENTERPRISE","tier":"Tier A","fy25":0,"fy26":3106130.16,"q4":1602284,"jan":480690,"feb":520735,"mar":600859},
+      {"rank":2,"dealer":"MAHI INTERNATIONAL","tier":"Tier A","fy25":3389526.21,"fy26":2176002.44,"q4":1122483,"jan":336745,"feb":364807,"mar":420931},
+      {"rank":3,"dealer":"RAJASTHAN MARBEL","tier":"Tier A","fy25":0,"fy26":1491991.85,"q4":769639,"jan":230892,"feb":250133,"mar":288614},
+      {"rank":4,"dealer":"CREATION","tier":"Tier A","fy25":3690122.2,"fy26":1336096.89,"q4":689221,"jan":206766,"feb":223997,"mar":258458},
+      {"rank":5,"dealer":"AKASH TILES & MARBLE","tier":"Tier A","fy25":1144412.35,"fy26":1048127.88,"q4":540673,"jan":162202,"feb":175719,"mar":202752},
+      {"rank":6,"dealer":"BANNERJEE TRADERS","tier":"Tier A","fy25":1000872.6,"fy26":1026462.54,"q4":529497,"jan":158849,"feb":172087,"mar":198561},
+      {"rank":7,"dealer":"NEW NANDI HARDWARE","tier":"Tier B","fy25":1622836.15,"fy26":946845.1,"q4":488427,"jan":146528,"feb":158739,"mar":183160},
+      {"rank":8,"dealer":"KUNDU ENTERPRISE","tier":"Tier B","fy25":1089414.26,"fy26":918738.32,"q4":473928,"jan":142178,"feb":154027,"mar":177723},
+      {"rank":9,"dealer":"PANDA HARDWARE","tier":"Tier B","fy25":1456145.45,"fy26":769755.63,"q4":397076,"jan":119123,"feb":129050,"mar":148903},
+      {"rank":10,"dealer":"MAMONI HARDWARE","tier":"Tier B","fy25":1501954.1,"fy26":762165.51,"q4":393160,"jan":117948,"feb":127777,"mar":147435},
+      {"rank":11,"dealer":"PUJA ENTERPRISE","tier":"Tier B","fy25":976571.85,"fy26":718494.46,"q4":370633,"jan":111190,"feb":120456,"mar":138987},
+      {"rank":12,"dealer":"MAHAPRABHU HARDWARE","tier":"Tier B","fy25":1289890.32,"fy26":675928.76,"q4":348675,"jan":104602,"feb":113319,"mar":130754},
+      {"rank":13,"dealer":"SIBSHAKTI SANITATION","tier":"Tier B","fy25":1002116.58,"fy26":588100.27,"q4":303369,"jan":91011,"feb":98595,"mar":113763},
+      {"rank":14,"dealer":"KARAK HARDWARE","tier":"Tier B","fy25":631142.13,"fy26":583636.59,"q4":301067,"jan":90320,"feb":97847,"mar":112900},
+      {"rank":15,"dealer":"MANDAL ENTERPRISE","tier":"Tier B","fy25":1203535.12,"fy26":569888.32,"q4":293975,"jan":88192,"feb":95542,"mar":110241},
+      {"rank":16,"dealer":"MAA HARDWARE","tier":"Tier B","fy25":725292.25,"fy26":558776.84,"q4":288243,"jan":86473,"feb":93679,"mar":108091},
+      {"rank":17,"dealer":"DAMODAR ELECTRICAL SERVICE & PVC PIPE SALLING SHOP","tier":"Tier B","fy25":112515.5,"fy26":550191.4,"q4":283814,"jan":85144,"feb":92240,"mar":106430},
+      {"rank":18,"dealer":"MAA KALI ENTERPRISE","tier":"Tier B","fy25":115399.81,"fy26":544453.55,"q4":280854,"jan":84256,"feb":91278,"mar":105320},
+      {"rank":19,"dealer":"NEW SINHA HARDWARE","tier":"Tier B","fy25":839008.5,"fy26":524128.73,"q4":270370,"jan":81111,"feb":87870,"mar":101389},
+      {"rank":20,"dealer":"RUDRA HARDWARE","tier":"Tier C","fy25":507088.82,"fy26":464558.91,"q4":239641,"jan":71892,"feb":77883,"mar":89866},
+      {"rank":21,"dealer":"MAJHI HARDWARE","tier":"Tier C","fy25":353447.36,"fy26":450502.73,"q4":232390,"jan":69717,"feb":75527,"mar":87146},
+      {"rank":22,"dealer":"DURGA MARBEL","tier":"Tier C","fy25":873267.03,"fy26":429148.4,"q4":221375,"jan":66412,"feb":71947,"mar":83016},
+      {"rank":23,"dealer":"DILIP BARAT","tier":"Tier C","fy25":369887.9,"fy26":405550.63,"q4":209202,"jan":62761,"feb":67991,"mar":78450},
+      {"rank":24,"dealer":"SHIVAM ENTERPRISE","tier":"Tier C","fy25":10548,"fy26":399219.08,"q4":205936,"jan":61781,"feb":66929,"mar":77226},
+      {"rank":25,"dealer":"CHANDIMATA H/W","tier":"Tier C","fy25":1386781.1,"fy26":397534.12,"q4":205067,"jan":61520,"feb":66647,"mar":76900},
+      {"rank":26,"dealer":"PROMILA HARDWARE","tier":"Tier C","fy25":506338.53,"fy26":396236.02,"q4":204397,"jan":61319,"feb":66429,"mar":76649},
+      {"rank":27,"dealer":"BALIKA MATA MARBLE,TILES & SANITATION","tier":"Tier C","fy25":174779.15,"fy26":385298.58,"q4":198755,"jan":59626,"feb":64595,"mar":74534},
+      {"rank":28,"dealer":"ASHIRBAD HARDWARE","tier":"Tier C","fy25":396314.1,"fy26":371516.3,"q4":191645,"jan":57494,"feb":62285,"mar":71866},
+      {"rank":29,"dealer":"RIDDHI SIDDHI TRADERS","tier":"Tier C","fy25":0,"fy26":355656.68,"q4":183464,"jan":55039,"feb":59626,"mar":68799},
+      {"rank":30,"dealer":"MAA PURNIMA SANITARY AND MARBEL","tier":"Tier C","fy25":667634.2,"fy26":354051.4,"q4":182636,"jan":54791,"feb":59357,"mar":68488},
+      {"rank":31,"dealer":"RANA SANITATION","tier":"Tier C","fy25":0,"fy26":349145.75,"q4":180106,"jan":54032,"feb":58534,"mar":67540},
+      {"rank":32,"dealer":"NANDI HARDWARE","tier":"Tier C","fy25":71711.72,"fy26":340713.97,"q4":175756,"jan":52727,"feb":57121,"mar":65908},
+      {"rank":33,"dealer":"DHARMARAJ HARDWARE","tier":"Tier C","fy25":650441.13,"fy26":338895.69,"q4":174818,"jan":52445,"feb":56816,"mar":65557},
+      {"rank":34,"dealer":"M.R. ENTERPRISE","tier":"Tier C","fy25":353077,"fy26":325824.91,"q4":168076,"jan":50423,"feb":54625,"mar":63028},
+      {"rank":35,"dealer":"MAA ABHA TRADERS","tier":"Tier C","fy25":449469.58,"fy26":325211.45,"q4":167759,"jan":50328,"feb":54522,"mar":62909},
+      {"rank":36,"dealer":"TARUN HARDWARE","tier":"Tier C","fy25":155527.7,"fy26":309914.41,"q4":159868,"jan":47960,"feb":51957,"mar":59951},
+      {"rank":37,"dealer":"M/S TULSI MARBLE","tier":"Tier C","fy25":406404.46,"fy26":292341.54,"q4":150803,"jan":45241,"feb":49011,"mar":56551},
+      {"rank":38,"dealer":"SUDHA TILES & MARBLE","tier":"Tier C","fy25":434529.75,"fy26":277373.47,"q4":143082,"jan":42925,"feb":46502,"mar":53655},
+      {"rank":39,"dealer":"RISHAV ENTERPRISE","tier":"Tier C","fy25":357650.62,"fy26":272872.1,"q4":140760,"jan":42228,"feb":45747,"mar":52785},
+      {"rank":40,"dealer":"CHOWDHURY MARBLE & TILES","tier":"Tier C","fy25":0,"fy26":234400.23,"q4":120915,"jan":36274,"feb":39297,"mar":45344},
+      {"rank":41,"dealer":"MAHABIR MARBEL HOUSE","tier":"Tier C","fy25":107818.2,"fy26":232149.04,"q4":119753,"jan":35926,"feb":38920,"mar":44907},
+      {"rank":42,"dealer":"CHANDIMATA BUILDERS PUABAGAN","tier":"Tier C","fy25":372492,"fy26":223470.8,"q4":115277,"jan":34583,"feb":37465,"mar":43229},
+      {"rank":43,"dealer":"DEY MARBLE","tier":"Tier C","fy25":237006.3,"fy26":206478.89,"q4":106511,"jan":31953,"feb":34616,"mar":39942},
+      {"rank":44,"dealer":"RADHADAMODAR HARDWARE","tier":"Tier D","fy25":4775.02,"fy26":176089.85,"q4":90835,"jan":27250,"feb":29521,"mar":34064},
+      {"rank":45,"dealer":"RAMKRISHNA HARDWARE","tier":"Tier D","fy25":373408,"fy26":173316.2,"q4":89405,"jan":26822,"feb":29057,"mar":33526},
+      {"rank":46,"dealer":"ROY ENTERPRISE","tier":"Tier D","fy25":0,"fy26":172907.64,"q4":89194,"jan":26758,"feb":28988,"mar":33448},
+      {"rank":47,"dealer":"M/S PANDA HARADWARE","tier":"Tier D","fy25":19678.86,"fy26":163659.83,"q4":84423,"jan":25327,"feb":27437,"mar":31659},
+      {"rank":48,"dealer":"BAISHAKHI HARDWARE","tier":"Tier D","fy25":442311.35,"fy26":161799.5,"q4":83464,"jan":25039,"feb":27126,"mar":31299},
+      {"rank":49,"dealer":"GANESH KUNDU","tier":"Tier D","fy25":358024,"fy26":157959.73,"q4":81483,"jan":24445,"feb":26482,"mar":30556},
+      {"rank":50,"dealer":"BABA SANNYASI CEMENT CENTER","tier":"Tier D","fy25":243308,"fy26":155383.5,"q4":80154,"jan":24046,"feb":26050,"mar":30058},
+      {"rank":51,"dealer":"BAG MARBLE","tier":"Tier D","fy25":602970.44,"fy26":153871.41,"q4":79374,"jan":23812,"feb":25797,"mar":29765},
+      {"rank":52,"dealer":"ARNAB TRADERS","tier":"Tier D","fy25":217746.1,"fy26":146332.95,"q4":75485,"jan":22646,"feb":24533,"mar":28306},
+      {"rank":53,"dealer":"SHIT MARBLE & TILES","tier":"Tier D","fy25":0,"fy26":126949.33,"q4":65486,"jan":19646,"feb":21283,"mar":24557},
+      {"rank":54,"dealer":"ALO SANITATION","tier":"Tier D","fy25":0,"fy26":125482.54,"q4":64730,"jan":19419,"feb":21037,"mar":24274},
+      {"rank":55,"dealer":"KAMALAKANTA KRISHI UDYOG","tier":"Tier D","fy25":103678.75,"fy26":122227.71,"q4":63051,"jan":18915,"feb":20492,"mar":23644},
+      {"rank":56,"dealer":"CHHABITA TRADERS","tier":"Tier D","fy25":0,"fy26":121662.04,"q4":62759,"jan":18828,"feb":20397,"mar":23534},
+      {"rank":57,"dealer":"RAHUL BUILDERS","tier":"Tier D","fy25":146216.5,"fy26":108051.21,"q4":55738,"jan":16721,"feb":18115,"mar":20902},
+      {"rank":58,"dealer":"SOUMEN S.M.PATRA","tier":"Tier D","fy25":83931,"fy26":105038.88,"q4":54184,"jan":16255,"feb":17610,"mar":20319},
+      {"rank":59,"dealer":"TAPAN SANNIGRAHI","tier":"Tier D","fy25":3607.5,"fy26":101040,"q4":52121,"jan":15636,"feb":16939,"mar":19546},
+      {"rank":60,"dealer":"ARUN ENTERPRISE","tier":"Tier D","fy25":303785.9,"fy26":100450.76,"q4":51817,"jan":15545,"feb":16841,"mar":19431},
+      {"rank":61,"dealer":"CALCUTTA BUILDERS","tier":"Tier D","fy25":157723.25,"fy26":94971.25,"q4":48991,"jan":14697,"feb":15922,"mar":18372},
+      {"rank":62,"dealer":"BABA SANNYASI CEMENT SUPPLAIER","tier":"Tier D","fy25":193108.5,"fy26":89184,"q4":46005,"jan":13802,"feb":14952,"mar":17251},
+      {"rank":63,"dealer":"BINPUR AGRO MACHINARY","tier":"Tier D","fy25":15627,"fy26":86568.22,"q4":44656,"jan":13397,"feb":14513,"mar":16746},
+      {"rank":64,"dealer":"KARAK H/W (KAKARDANGA)","tier":"Tier D","fy25":65030,"fy26":81764.7,"q4":42178,"jan":12653,"feb":13708,"mar":15817},
+      {"rank":65,"dealer":"DAS PIPE & SANITATION","tier":"Tier D","fy25":51921.24,"fy26":76289.51,"q4":39354,"jan":11806,"feb":12790,"mar":14758},
+      {"rank":66,"dealer":"MANDAL ELECTRICAL","tier":"Tier D","fy25":36537,"fy26":70176.02,"q4":36200,"jan":10860,"feb":11765,"mar":13575},
+      {"rank":67,"dealer":"BISWAKARMA MACHINARY","tier":"Tier D","fy25":166099.63,"fy26":67811.2,"q4":34980,"jan":10494,"feb":11368,"mar":13118},
+      {"rank":68,"dealer":"TAPAS PATHAK","tier":"Tier D","fy25":518428,"fy26":63484.52,"q4":32748,"jan":9824,"feb":10643,"mar":12281},
+      {"rank":69,"dealer":"HALDAR TILES","tier":"Tier D","fy25":282776,"fy26":54426.09,"q4":28076,"jan":8423,"feb":9125,"mar":10528},
+      {"rank":70,"dealer":"SAJAL PATRA","tier":"Tier D","fy25":151542.5,"fy26":53655.16,"q4":27678,"jan":8303,"feb":8995,"mar":10380},
+      {"rank":71,"dealer":"MAA SARADA HARDWARE","tier":"Tier D","fy25":0,"fy26":53469,"q4":27582,"jan":8275,"feb":8964,"mar":10343},
+      {"rank":72,"dealer":"MJ MARBLE","tier":"Tier D","fy25":27699.04,"fy26":52852.58,"q4":27264,"jan":8179,"feb":8861,"mar":10224},
+      {"rank":73,"dealer":"ARKA HARDWARE","tier":"Tier D","fy25":417261,"fy26":50254.51,"q4":25924,"jan":7777,"feb":8425,"mar":9722},
+      {"rank":74,"dealer":"MAA KALI ENTERPRISE (P MORE)","tier":"Tier D","fy25":0,"fy26":46919.5,"q4":24203,"jan":7261,"feb":7866,"mar":9076},
+      {"rank":75,"dealer":"TAPAN DAS","tier":"Tier D","fy25":22488.5,"fy26":45808.09,"q4":23630,"jan":7089,"feb":7680,"mar":8861},
+      {"rank":76,"dealer":"MANSAMATA HARDWARE","tier":"Tier D","fy25":0,"fy26":45666.72,"q4":23557,"jan":7067,"feb":7656,"mar":8834},
+      {"rank":77,"dealer":"GARAI HARDWARE","tier":"Tier D","fy25":161298.6,"fy26":38985.55,"q4":20111,"jan":6033,"feb":6536,"mar":7542},
+      {"rank":78,"dealer":"SRI RAM MARBEL","tier":"Tier D","fy25":163127,"fy26":36775.5,"q4":18971,"jan":5691,"feb":6166,"mar":7114},
+      {"rank":79,"dealer":"KANCHAN HARDWARE","tier":"Tier D","fy25":0,"fy26":35880.01,"q4":18509,"jan":5553,"feb":6015,"mar":6941},
+      {"rank":80,"dealer":"SOUMADIP SEN","tier":"Tier D","fy25":44870.25,"fy26":33532,"q4":17297,"jan":5189,"feb":5622,"mar":6486},
+      {"rank":81,"dealer":"KANCHAN SINHA BABU","tier":"Tier D","fy25":147549.75,"fy26":31710.25,"q4":16358,"jan":4907,"feb":5316,"mar":6135},
+      {"rank":82,"dealer":"DILIP SANNIGRAHI","tier":"Tier D","fy25":32817,"fy26":30394.01,"q4":15679,"jan":4704,"feb":5096,"mar":5879},
+      {"rank":83,"dealer":"GLORY HARDWARE","tier":"Tier D","fy25":46538.12,"fy26":30322,"q4":15641,"jan":4692,"feb":5083,"mar":5866},
+      {"rank":84,"dealer":"BISWAKARMA HARDWARE","tier":"Tier D","fy25":0,"fy26":28560.16,"q4":14733,"jan":4420,"feb":4788,"mar":5525},
+      {"rank":85,"dealer":"KUNDU HARDWARE","tier":"Tier D","fy25":18750.9,"fy26":28140.18,"q4":14516,"jan":4355,"feb":4718,"mar":5443},
+      {"rank":86,"dealer":"PARTHA DARIPA","tier":"Tier D","fy25":6136.56,"fy26":26487.62,"q4":13664,"jan":4099,"feb":4441,"mar":5124},
+      {"rank":87,"dealer":"JANATA HARDWARES","tier":"Tier D","fy25":0,"fy26":24332.8,"q4":12552,"jan":3766,"feb":4079,"mar":4707},
+      {"rank":88,"dealer":"UTTAM PATRA","tier":"Tier D","fy25":161481,"fy26":23726.5,"q4":12239,"jan":3672,"feb":3978,"mar":4589},
+      {"rank":89,"dealer":"BISWAKARMA HARDWARE (PERSOLA)","tier":"Tier D","fy25":0,"fy26":23664.01,"q4":12207,"jan":3662,"feb":3967,"mar":4578},
+      {"rank":90,"dealer":"SANTINATH SENATARY HARDWARE","tier":"Tier D","fy25":0,"fy26":22919.1,"q4":11823,"jan":3547,"feb":3842,"mar":4434},
+      {"rank":91,"dealer":"SWAPAN GARAI BAGJADA","tier":"Tier D","fy25":0,"fy26":18837,"q4":9717,"jan":2915,"feb":3158,"mar":3644},
+      {"rank":92,"dealer":"DILIP DUTTA","tier":"Tier D","fy25":0,"fy26":16710,"q4":8620,"jan":2586,"feb":2802,"mar":3232},
+      {"rank":93,"dealer":"BISWAKARMA MARBLE & TILES","tier":"Tier D","fy25":0,"fy26":16510.4,"q4":8517,"jan":2555,"feb":2768,"mar":3194},
+      {"rank":94,"dealer":"SAHU HARDWARE","tier":"Tier D","fy25":115400,"fy26":16063.25,"q4":8286,"jan":2486,"feb":2693,"mar":3107},
+      {"rank":95,"dealer":"PATRA HARDWARE (DHARGRAM)","tier":"Tier D","fy25":28604.02,"fy26":15715.12,"q4":8107,"jan":2432,"feb":2635,"mar":3040},
+      {"rank":96,"dealer":"BISWAKARMA ENTERPRIZE","tier":"Tier D","fy25":89551,"fy26":14439,"q4":7448,"jan":2234,"feb":2421,"mar":2793},
+      {"rank":97,"dealer":"BIKAS MAHANTI","tier":"Tier D","fy25":29143.5,"fy26":9954,"q4":5135,"jan":1540,"feb":1669,"mar":1926},
+      {"rank":98,"dealer":"HABIBA ENTERPRISE","tier":"Tier D","fy25":0,"fy26":9620,"q4":4962,"jan":1489,"feb":1613,"mar":1860},
+      {"rank":99,"dealer":"GHOSH BUILDERS","tier":"Tier D","fy25":0,"fy26":9310.02,"q4":4803,"jan":1441,"feb":1561,"mar":1801},
+      {"rank":100,"dealer":"AKASH","tier":"Tier D","fy25":0,"fy26":8216,"q4":4238,"jan":1271,"feb":1377,"mar":1590},
+      {"rank":101,"dealer":"RANJAN SEN","tier":"Tier D","fy25":90270.33,"fy26":6630.04,"q4":3420,"jan":1026,"feb":1112,"mar":1282},
+      {"rank":102,"dealer":"PAN SANITATION","tier":"Tier D","fy25":354809.15,"fy26":5550,"q4":2863,"jan":859,"feb":930,"mar":1074},
+      {"rank":103,"dealer":"DHONI SAMANTA","tier":"Tier D","fy25":0,"fy26":4515,"q4":2329,"jan":699,"feb":757,"mar":873},
+      {"rank":104,"dealer":"JIBAN CHAND","tier":"Tier D","fy25":0,"fy26":4001.34,"q4":2064,"jan":619,"feb":671,"mar":774},
+      {"rank":105,"dealer":"AMITAVA MAHAPATRA","tier":"Tier D","fy25":0,"fy26":3381,"q4":1744,"jan":523,"feb":567,"mar":654},
+      {"rank":106,"dealer":"PAMPA STORE","tier":"Tier D","fy25":6158.75,"fy26":2593.5,"q4":1338,"jan":401,"feb":435,"mar":502}
+    ],
+    "dormant": [
+      {"dealer":"KAMALA HARDWARE","fy25":299563.25,"rec":37445},
+      {"dealer":"SHIT HARDWARE","fy25":225364,"rec":28170},
+      {"dealer":"SAHU PAINTS & HARDWARE","fy25":185508.75,"rec":23189},
+      {"dealer":"GOURI HARDWARE","fy25":137258.67,"rec":17157},
+      {"dealer":"SAMADHAN CORPORATION","fy25":86168.1,"rec":10771},
+      {"dealer":"NEW KARUNA HARDWARE","fy25":75363.89,"rec":9420},
+      {"dealer":"MAA TARA PUMP HOUSE","fy25":57878.45,"rec":7235},
+      {"dealer":"MAHATA HARDWARE","fy25":54243.6,"rec":6780},
+      {"dealer":"KALIMATA HARDWARE","fy25":44312,"rec":5539},
+      {"dealer":"KINGSTONE MARBLE","fy25":29429.5,"rec":3679},
+      {"dealer":"MAA TARA HARDWARE STORES","fy25":26232.5,"rec":3279},
+      {"dealer":"GOURI INTERNATIONAL","fy25":20813,"rec":2602},
+      {"dealer":"BISWAKARMA ENTERPRISE (MOLIAN)","fy25":19320.08,"rec":2415},
+      {"dealer":"ASHOKA TRADERS","fy25":15828.08,"rec":1979},
+      {"dealer":"SAIN PIPES AND ELECTRIC","fy25":11095,"rec":1387},
+      {"dealer":"SHIBAM GHOSH","fy25":10465,"rec":1308},
+      {"dealer":"SHYAMCHAND KAR","fy25":9870,"rec":1234},
+      {"dealer":"SRI LAXMI ENTERPRISE","fy25":9675,"rec":1209},
+      {"dealer":"BILTU PANDA","fy25":5568.5,"rec":696},
+      {"dealer":"BUMBA","fy25":4948,"rec":618},
+      {"dealer":"HALDAR SANITATION","fy25":4852,"rec":606},
+      {"dealer":"PIJUS H NAYAK (PLUMBER)","fy25":4320,"rec":540},
+      {"dealer":"SK RAJEN","fy25":3239,"rec":405},
+      {"dealer":"CHATTERJEE TRADERS","fy25":3180,"rec":398},
+      {"dealer":"SANJOY GORAI","fy25":2764.5,"rec":346},
+      {"dealer":"SHYAM MARBEL","fy25":1,"rec":0},
+      {"dealer":"BAPAN CHAND","fy25":0.02,"rec":0}
+    ]
+  }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'phs_q4_2027_clean_v1';
+      const STATUS_OPTIONS = ['Not Started', 'In Progress', 'On Track', 'Achieved', 'At Risk'];
+      const VALID_MONTHS = ['jan', 'feb', 'mar'];
+
+      function toNum(v, fallback = 0) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatINR(val) {
+        const n = Math.round(toNum(val, 0));
+        const sign = n < 0 ? '-' : '';
+        return sign + '₹' + Math.abs(n).toLocaleString('en-IN');
+      }
+
+      function formatShortINR(val) {
+        const n = toNum(val, 0);
+        const sign = n < 0 ? '-' : '';
+        const abs = Math.abs(n);
+        if (abs >= 10000000) return `${sign}₹${(abs / 10000000).toFixed(2)} Cr`;
+        if (abs >= 100000) return `${sign}₹${(abs / 100000).toFixed(2)} L`;
+        return formatINR(n);
+      }
+
+      function showToast(msg) {
+        const banner = document.getElementById('toastBanner');
+        const text = document.getElementById('toastMessage');
+        if (!banner || !text) return;
+        text.textContent = String(msg || '');
+        banner.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => banner.classList.add('hidden'), 3800);
+      }
+
+      function parseSeedData() {
+        try {
+          const raw = document.getElementById('seed-data-json')?.textContent || '{}';
+          const parsed = JSON.parse(raw);
+          const active = Array.isArray(parsed.active) ? parsed.active.map((d) => ({
+            rank: toNum(d.rank, 0),
+            dealer: String(d.dealer || '').trim(),
+            tier: ['Tier A', 'Tier B', 'Tier C', 'Tier D'].includes(d.tier) ? d.tier : 'Tier D',
+            fy25: toNum(d.fy25, 0),
+            fy26: toNum(d.fy26, 0),
+            q4: toNum(d.q4, 0),
+            jan: toNum(d.jan, 0),
+            feb: toNum(d.feb, 0),
+            mar: toNum(d.mar, 0)
+          })) : [];
+          const dormant = Array.isArray(parsed.dormant) ? parsed.dormant.map((d) => ({
+            dealer: String(d.dealer || '').trim(),
+            fy25: toNum(d.fy25, 0),
+            rec: toNum(d.rec, 0)
+          })) : [];
+          return { active, dormant };
+        } catch (err) {
+          return { active: [], dormant: [] };
+        }
+      }
+
+      const SEED = parseSeedData();
+
+      function createDefaultState() {
+        return {
+          dealers: SEED.active.map((d) => ({ ...d })),
+          dormant: SEED.dormant.map((d) => ({ ...d })),
+          edits: {},
+          logs: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.dealers) || parsed.dealers.length === 0) {
+            return createDefaultState();
+          }
+          return {
+            dealers: parsed.dealers,
+            dormant: Array.isArray(parsed.dormant) ? parsed.dormant : SEED.dormant.map((d) => ({ ...d })),
+            edits: parsed.edits && typeof parsed.edits === 'object' ? parsed.edits : {},
+            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          };
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            dealers: state.dealers,
+            dormant: state.dormant,
+            edits: state.edits,
+            logs: state.logs
+          }));
+        } catch (err) {
+          showToast('Could not save changes to browser storage.');
+        }
+      }
+
+      let state = loadState();
+      let activeTab = 'overview';
+      let chartInstance = null;
+      let pendingUploadRows = [];
+      let undoStack = [];
+      let editingRank = null;
+
+      function pushUndoSnapshot() {
+        try {
+          undoStack.push(JSON.stringify({ dealers: state.dealers, edits: state.edits, logs: state.logs }));
+          if (undoStack.length > 25) undoStack.shift();
+        } catch (err) {}
+      }
+
+      function undoLastEdit() {
+        if (!undoStack.length) return showToast('Nothing to undo.');
+        try {
+          const snap = JSON.parse(undoStack.pop());
+          if (Array.isArray(snap.dealers)) state.dealers = snap.dealers;
+          state.edits = snap.edits || {};
+          state.logs = snap.logs || [];
+          populateEntrySelect();
+          saveState();
+          refreshAll();
+          if (editingRank !== null) openDealerModal(editingRank);
+          showToast('Reverted last edit.');
+        } catch (err) {
+          showToast('Could not undo edit.');
+        }
+      }
+
+      function getEdit(rank) {
+        const e = state.edits[rank] || {};
+        return {
+          janOrd: toNum(e.janOrd, 0),
+          febOrd: toNum(e.febOrd, 0),
+          marOrd: toNum(e.marOrd, 0),
+          janCol: toNum(e.janCol, 0),
+          febCol: toNum(e.febCol, 0),
+          marCol: toNum(e.marCol, 0),
+          status: STATUS_OPTIONS.includes(e.status) ? e.status : 'Not Started'
+        };
+      }
+
+      function ensureEdit(rank) {
+        if (!state.edits[rank]) {
+          state.edits[rank] = { janOrd: 0, febOrd: 0, marOrd: 0, janCol: 0, febCol: 0, marCol: 0, status: 'Not Started' };
+        }
+        return state.edits[rank];
+      }
+
+      function computeTotals() {
+        let target = 0, janTgt = 0, febTgt = 0, marTgt = 0;
+        let orders = 0, janOrd = 0, febOrd = 0, marOrd = 0;
+        let collected = 0, janCol = 0, febCol = 0, marCol = 0;
+
+        for (const d of state.dealers) {
+          const t = toNum(d.q4, 0);
+          target += t;
+          janTgt += toNum(d.jan, 0);
+          febTgt += toNum(d.feb, 0);
+          marTgt += toNum(d.mar, 0);
+          const e = getEdit(d.rank);
+          janOrd += e.janOrd; febOrd += e.febOrd; marOrd += e.marOrd;
+          janCol += e.janCol; febCol += e.febCol; marCol += e.marCol;
+        }
+        orders = janOrd + febOrd + marOrd;
+        collected = janCol + febCol + marCol;
+        return {
+          target, janTgt, febTgt, marTgt,
+          orders, janOrd, febOrd, marOrd,
+          remSales: target - orders,
+          collected, janCol, febCol, marCol,
+          gap: target - collected
+        };
+      }
+
+      function renderKPIs() {
+        try {
+          const t = computeTotals();
+          document.getElementById('kpiTarget').textContent = formatINR(t.target);
+          document.getElementById('kpiTargetSub').textContent = `${formatShortINR(t.target)} · Jan–Mar 2027`;
+          document.getElementById('kpiRemSales').textContent = formatINR(t.remSales);
+          document.getElementById('kpiRemSalesSub').textContent = `Booked Orders: ${formatShortINR(t.orders)}`;
+          document.getElementById('kpiCollected').textContent = formatINR(t.collected);
+          document.getElementById('kpiCollectedSub').textContent = `Jan ${formatShortINR(t.janCol)} · Feb ${formatShortINR(t.febCol)} · Mar ${formatShortINR(t.marCol)}`;
+
+          const gapEl = document.getElementById('kpiGap');
+          gapEl.textContent = formatINR(t.gap);
+          gapEl.className = `text-lg sm:text-2xl font-extrabold mt-1 tabular-nums ${t.gap <= 0 ? 'text-emerald-700' : 'text-amber-700'}`;
+
+          const pct = t.target > 0 ? Math.max(0, Math.min(100, (t.collected / t.target) * 100)) : 0;
+          document.getElementById('kpiProgressBar').style.width = pct.toFixed(1) + '%';
+
+          document.getElementById('q4TargetInput').value = Math.round(t.target);
+          document.getElementById('ovJanTgt').textContent = formatINR(t.janTgt);
+          document.getElementById('ovFebTgt').textContent = formatINR(t.febTgt);
+          document.getElementById('ovMarTgt').textContent = formatINR(t.marTgt);
+        } catch (err) {
+          showToast('KPI render warning.');
+        }
+      }
+
+      function renderChartFallback(t) {
+        const fb = document.getElementById('monthlyChartFallback');
+        const canvas = document.getElementById('monthlyChartCanvas');
+        if (!fb || !canvas) return;
+        canvas.classList.add('hidden');
+        fb.classList.remove('hidden');
+        const maxVal = Math.max(t.janTgt, t.febTgt, t.marTgt, t.janOrd, t.febOrd, t.marOrd, t.janCol, t.febCol, t.marCol, 1);
+        const months = [
+          { label: 'Jan', tgt: t.janTgt, ord: t.janOrd, col: t.janCol },
+          { label: 'Feb', tgt: t.febTgt, ord: t.febOrd, col: t.febCol },
+          { label: 'Mar', tgt: t.marTgt, ord: t.marOrd, col: t.marCol }
+        ];
+        const bars = months.map((m, i) => {
+          const x = 60 + i * 165;
+          const hT = Math.round((m.tgt / maxVal) * 150);
+          const hO = Math.round((m.ord / maxVal) * 150);
+          const hC = Math.round((m.col / maxVal) * 150);
+          return `
+            <rect x="${x}" y="${180 - hT}" width="32" height="${hT}" fill="#1E3A5F" rx="3" />
+            <rect x="${x + 36}" y="${180 - hO}" width="32" height="${hO}" fill="#0284C7" rx="3" />
+            <rect x="${x + 72}" y="${180 - hC}" width="32" height="${hC}" fill="#0F766E" rx="3" />
+            <text x="${x + 52}" y="200" text-anchor="middle" font-size="12" fill="#334155">${m.label}</text>
+          `;
+        }).join('');
+        fb.innerHTML = `<svg viewBox="0 0 560 215" class="w-full h-full" role="img" aria-label="Monthly comparison chart">${bars}</svg>`;
+      }
+
+      function renderOverview() {
+        try {
+          const t = computeTotals();
+          const canvas = document.getElementById('monthlyChartCanvas');
+          const fb = document.getElementById('monthlyChartFallback');
+
+          if (typeof Chart === 'undefined' || !canvas) {
+            renderChartFallback(t);
+          } else {
+            canvas.classList.remove('hidden');
+            fb.classList.add('hidden');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new Chart(canvas.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: ['Jan 2027', 'Feb 2027', 'Mar 2027'],
+                datasets: [
+                  { label: 'Target', data: [t.janTgt, t.febTgt, t.marTgt], backgroundColor: '#1E3A5F', borderRadius: 6 },
+                  { label: 'Booked Orders', data: [t.janOrd, t.febOrd, t.marOrd], backgroundColor: '#0284C7', borderRadius: 6 },
+                  { label: 'Collected', data: [t.janCol, t.febCol, t.marCol], backgroundColor: '#0F766E', borderRadius: 6 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  tooltip: {
+                    callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatINR(ctx.raw)}` }
+                  }
+                },
+                scales: {
+                  y: { ticks: { callback: (v) => formatShortINR(v) } }
+                }
+              }
+            });
+          }
+
+          const tiers = ['Tier A', 'Tier B', 'Tier C', 'Tier D'];
+          const tbody = document.getElementById('tierSummaryBody');
+          tbody.innerHTML = tiers.map((tier) => {
+            const group = state.dealers.filter((d) => d.tier === tier);
+            let q4 = 0, ord = 0, col = 0;
+            for (const d of group) {
+              q4 += toNum(d.q4, 0);
+              const e = getEdit(d.rank);
+              ord += e.janOrd + e.febOrd + e.marOrd;
+              col += e.janCol + e.febCol + e.marCol;
+            }
+            return `
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-slate-900">${tier}</td>
+                <td class="py-2.5 px-3 text-right text-slate-600">${group.length}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-[#1E3A5F]">${formatINR(q4)}</td>
+                <td class="py-2.5 px-3 text-right text-sky-800">${formatINR(ord)}</td>
+                <td class="py-2.5 px-3 text-right text-slate-700">${formatINR(q4 - ord)}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-[#0F766E]">${formatINR(col)}</td>
+                <td class="py-2.5 px-3 text-right text-amber-700">${formatINR(q4 - col)}</td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          renderChartFallback(computeTotals());
+        }
+      }
+
+      function tierBadge(tier) {
+        if (tier === 'Tier A') return 'bg-[#1E3A5F] text-white';
+        if (tier === 'Tier B') return 'bg-teal-100 text-teal-900';
+        if (tier === 'Tier C') return 'bg-amber-100 text-amber-900';
+        return 'bg-slate-200 text-slate-700';
+      }
+
+      function renderDealers() {
+        try {
+          const q = (document.getElementById('dealerSearch').value || '').trim().toLowerCase();
+          const tier = document.getElementById('tierFilter').value;
+          const status = document.getElementById('statusFilter').value;
+
+          const filtered = state.dealers.filter((d) => {
+            const e = getEdit(d.rank);
+            if (q && !d.dealer.toLowerCase().includes(q)) return false;
+            if (tier !== 'ALL' && d.tier !== tier) return false;
+            if (status !== 'ALL' && e.status !== status) return false;
+            return true;
+          });
+
+          document.getElementById('dealerCountLabel').textContent = `Showing ${filtered.length} of ${state.dealers.length} dealers`;
+
+          const tbody = document.getElementById('dealersTableBody');
+          const cards = document.getElementById('dealersCardList');
+
+          if (!filtered.length) {
+            tbody.innerHTML = '<tr><td colspan="13" class="py-8 text-center text-slate-400">No dealers match your filters.</td></tr>';
+            cards.innerHTML = '<div class="bg-white rounded-xl p-6 text-center text-xs text-slate-400 border border-slate-200">No dealers match your filters.</div>';
+            return;
+          }
+
+          tbody.innerHTML = filtered.map((d) => {
+            const e = getEdit(d.rank);
+            const ord = e.janOrd + e.febOrd + e.marOrd;
+            const col = e.janCol + e.febCol + e.marCol;
+            const remTgt = toNum(d.q4, 0) - ord;
+            const gap = toNum(d.q4, 0) - col;
+            const opts = STATUS_OPTIONS.map((s) => `<option value="${s}" ${e.status === s ? 'selected' : ''}>${s}</option>`).join('');
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-2 text-slate-500">${d.rank}</td>
+                <td class="py-2 px-3 font-semibold text-slate-900 sticky-col bg-white">${escapeHtml(d.dealer)}</td>
+                <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tierBadge(d.tier)}">${d.tier}</span></td>
+                <td class="py-2 px-2 text-right font-bold text-[#1E3A5F]">${formatINR(d.q4)}</td>
+                <td class="py-2 px-2 text-right text-slate-500 text-[11px]">${formatShortINR(d.jan)} / ${formatShortINR(d.feb)} / ${formatShortINR(d.mar)}</td>
+                <td class="py-2 px-2 text-right text-sky-800 font-medium">${formatINR(ord)}</td>
+                <td class="py-2 px-2 text-right text-slate-800 font-semibold">${formatINR(remTgt)}</td>
+                <td class="py-2 px-2 text-right text-[#0F766E] font-bold bg-teal-50/40">${formatINR(col)}</td>
+                <td class="py-2 px-2 text-right ${gap <= 0 ? 'text-emerald-700' : 'text-amber-700'} font-semibold">${formatINR(gap)}</td>
+                <td class="py-1.5 px-2">
+                  <select data-rank="${d.rank}" class="dealer-status-select w-full px-1.5 py-1.5 text-xs rounded border border-slate-300 bg-white cursor-pointer">${opts}</select>
+                </td>
+                <td class="py-1.5 px-2 text-center">
+                  <button data-rank="${d.rank}" type="button" class="edit-modal-btn px-2.5 py-1.5 text-xs font-semibold rounded bg-[#0F766E] hover:bg-teal-700 text-white cursor-pointer">Edit</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          cards.innerHTML = filtered.map((d) => {
+            const e = getEdit(d.rank);
+            const ord = e.janOrd + e.febOrd + e.marOrd;
+            const col = e.janCol + e.febCol + e.marCol;
+            const remTgt = toNum(d.q4, 0) - ord;
+            const gap = toNum(d.q4, 0) - col;
+            const opts = STATUS_OPTIONS.map((s) => `<option value="${s}" ${e.status === s ? 'selected' : ''}>${s}</option>`).join('');
+            return `
+              <div data-rank="${d.rank}" class="mobile-dealer-card bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm space-y-2.5 tabular-nums active:border-[#0F766E]">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-xs font-bold text-slate-400">#${d.rank}</span>
+                    <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${tierBadge(d.tier)}">${d.tier}</span>
+                    <h3 class="text-sm font-bold text-slate-900 mt-0.5 leading-snug">${escapeHtml(d.dealer)}</h3>
+                  </div>
+                  <button data-rank="${d.rank}" type="button" class="edit-modal-btn touch-target px-3 text-xs font-bold rounded-lg bg-[#0F766E] text-white shrink-0 cursor-pointer">Edit</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg">
+                  <div><span class="text-slate-400 block text-[10px]">Q4 Target</span><span class="font-bold text-[#1E3A5F]">${formatINR(d.q4)}</span></div>
+                  <div><span class="text-slate-400 block text-[10px]">Rem. Target</span><span class="font-semibold text-sky-800">${formatINR(remTgt)}</span></div>
+                  <div><span class="text-slate-400 block text-[10px]">Collected</span><span class="font-bold text-[#0F766E]">${formatINR(col)}</span></div>
+                  <div><span class="text-slate-400 block text-[10px]">Coll. Gap</span><span class="font-semibold text-amber-700">${formatINR(gap)}</span></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span>Jan ${formatShortINR(d.jan)} · Feb ${formatShortINR(d.feb)} · Mar ${formatShortINR(d.mar)}</span>
+                </div>
+                <select data-rank="${d.rank}" class="dealer-status-select touch-target w-full px-2.5 text-xs rounded-lg border border-slate-300 bg-white">${opts}</select>
+              </div>
+            `;
+          }).join('');
+
+          document.querySelectorAll('.dealer-status-select').forEach((sel) => {
+            sel.addEventListener('change', (ev) => {
+              ev.stopPropagation();
+              pushUndoSnapshot();
+              const rank = toNum(ev.target.dataset.rank, 0);
+              const e = ensureEdit(rank);
+              e.status = STATUS_OPTIONS.includes(ev.target.value) ? ev.target.value : 'Not Started';
+              saveState();
+              renderDealers();
+            });
+          });
+
+          document.querySelectorAll('.edit-modal-btn').forEach((btn) => {
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              openDealerModal(toNum(ev.target.dataset.rank, 0));
+            });
+          });
+
+          document.querySelectorAll('.mobile-dealer-card').forEach((card) => {
+            card.addEventListener('click', () => {
+              openDealerModal(toNum(card.dataset.rank, 0));
+            });
+          });
+        } catch (err) {
+          showToast('Error rendering dealers list.');
+        }
+      }
+
+      function openDealerModal(rank) {
+        const d = state.dealers.find((x) => x.rank === rank);
+        if (!d) return;
+        editingRank = rank;
+        const e = getEdit(rank);
+        document.getElementById('modalQ4Target').value = toNum(d.q4, 0);
+        document.getElementById('editModalTier').textContent = d.tier;
+        document.getElementById('editModalTitle').textContent = `#${d.rank} ${d.dealer}`;
+        document.getElementById('editModalTargetMeta').textContent = `Q4 Target: ${formatINR(d.q4)} (Jan ${formatShortINR(d.jan)} · Feb ${formatShortINR(d.feb)} · Mar ${formatShortINR(d.mar)})`;
+
+        document.getElementById('modalJanOrd').value = e.janOrd;
+        document.getElementById('modalFebOrd').value = e.febOrd;
+        document.getElementById('modalMarOrd').value = e.marOrd;
+        document.getElementById('modalJanCol').value = e.janCol;
+        document.getElementById('modalFebCol').value = e.febCol;
+        document.getElementById('modalMarCol').value = e.marCol;
+
+        updateModalReductionPreview(d);
+        document.getElementById('dealerEditModal').classList.remove('hidden');
+      }
+
+      function updateModalReductionPreview(d) {
+        if (!d) return;
+        const janOrd = Math.max(0, toNum(document.getElementById('modalJanOrd').value, 0));
+        const febOrd = Math.max(0, toNum(document.getElementById('modalFebOrd').value, 0));
+        const marOrd = Math.max(0, toNum(document.getElementById('modalMarOrd').value, 0));
+        const janCol = Math.max(0, toNum(document.getElementById('modalJanCol').value, 0));
+        const febCol = Math.max(0, toNum(document.getElementById('modalFebCol').value, 0));
+        const marCol = Math.max(0, toNum(document.getElementById('modalMarCol').value, 0));
+
+        const totalOrd = janOrd + febOrd + marOrd;
+        const totalCol = janCol + febCol + marCol;
+        const remSales = toNum(d.q4, 0) - totalOrd;
+        const remGap = toNum(d.q4, 0) - totalCol;
+
+        document.getElementById('editModalRemSales').textContent = formatINR(remSales);
+        document.getElementById('editModalSalesDelta').textContent = `Reduced: ${formatINR(totalOrd)}`;
+        document.getElementById('editModalRemGap').textContent = formatINR(remGap);
+        document.getElementById('editModalColDelta').textContent = `Reduced: ${formatINR(totalCol)}`;
+      }
+
+      function populateEntrySelect() {
+        const sel = document.getElementById('entryDealerSelect');
+        sel.innerHTML = state.dealers.map((d) => `<option value="${d.rank}">#${d.rank} — ${escapeHtml(d.dealer)}</option>`).join('');
+        const dateInp = document.getElementById('entryDateInput');
+        if (!dateInp.value) dateInp.value = new Date().toISOString().slice(0, 10);
+      }
+
+      function renderActivityLog() {
+        const filter = document.getElementById('logFilterSelect').value;
+        const listEl = document.getElementById('activityLogList');
+        const totalOrd = state.logs.filter((l) => l.type === 'order').reduce((s, l) => s + toNum(l.amount, 0), 0);
+        const totalCol = state.logs.filter((l) => l.type === 'payment').reduce((s, l) => s + toNum(l.amount, 0), 0);
+        document.getElementById('logMeta').textContent = `${state.logs.length} entries · Orders ${formatINR(totalOrd)} · Collected ${formatINR(totalCol)}`;
+
+        const rows = filter === 'ALL' ? state.logs : state.logs.filter((l) => l.type === filter);
+        if (!rows.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">No entries match this filter.</p>';
+        } else {
+          listEl.innerHTML = rows.map((l) => {
+            const badge = l.type === 'payment' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800';
+            return `
+              <div class="py-2.5 flex items-start justify-between gap-2 text-xs">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${l.type === 'payment' ? 'PAYMENT' : 'ORDER'}</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(l.dealer)}</span>
+                    <span class="text-slate-500">(${escapeHtml(l.month)} · ${escapeHtml(l.date)})</span>
+                  </div>
+                  ${l.modeRef || l.notes ? `<p class="text-slate-500 mt-0.5">${escapeHtml([l.modeRef, l.notes].filter(Boolean).join(' — '))}</p>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                  <span class="font-bold text-[#1E3A5F]">${formatINR(l.amount)}</span>
+                  <button data-id="${escapeHtml(l.id)}" type="button" class="delete-log-btn text-rose-600 hover:underline font-semibold cursor-pointer">Undo</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('.delete-log-btn').forEach((btn) => {
+            btn.addEventListener('click', (ev) => {
+              const id = ev.target.dataset.id;
+              const idx = state.logs.findIndex((x) => x.id === id);
+              if (idx === -1) return;
+              const item = state.logs[idx];
+              const e = ensureEdit(item.rank);
+              const key = item.type === 'payment' ? `${item.month}Col` : `${item.month}Ord`;
+              e[key] = Math.max(0, toNum(e[key], 0) - toNum(item.amount, 0));
+              state.logs.splice(idx, 1);
+              saveState();
+              refreshAll();
+              showToast(`Reversed ${item.type} for ${item.dealer}.`);
+            });
+          });
+        }
+
+        const t = computeTotals();
+        const lines = [
+          '*PHS by S Das (Bankura) — Q4 2027 Summary*',
+          `Target: ${formatINR(t.target)} | Rem. Sales: ${formatINR(t.remSales)}`,
+          `Collected: ${formatINR(t.collected)} | Coll. Gap: ${formatINR(t.gap)}`,
+          '---',
+          ...state.logs.slice(0, 12).map((l, i) => `${i + 1}. [${l.type === 'payment' ? 'PAY' : 'ORD'}] ${l.dealer} (${l.month}) ${formatINR(l.amount)}`)
+        ];
+        document.getElementById('whatsappPreview').value = lines.join('\n');
+      }
+
+      function renderDormant() {
+        const tbody = document.getElementById('dormantTableBody');
+        const totalRec = state.dormant.reduce((s, d) => s + toNum(d.rec, 0), 0);
+        document.getElementById('dormantTotalBadge').textContent = `Recovery Potential: ${formatINR(totalRec)}`;
+
+        tbody.innerHTML = state.dormant.map((d, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 text-slate-500">${i + 1}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(d.dealer)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${formatINR(d.fy25)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-[#0F766E]">${formatINR(d.rec)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button data-dealer="${escapeHtml(d.dealer)}" data-rec="${toNum(d.rec, 0)}" type="button" class="dormant-log-btn px-2.5 py-1 text-xs font-semibold rounded bg-[#1E3A5F] hover:bg-slate-800 text-white cursor-pointer">
+                Log Order
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.dormant-log-btn').forEach((btn) => {
+          btn.addEventListener('click', (ev) => {
+            const name = ev.target.dataset.dealer;
+            const rec = toNum(ev.target.dataset.rec, 0);
+            let match = state.dealers.find((d) => d.dealer.toLowerCase() === name.toLowerCase());
+            if (!match) {
+              const nextRank = state.dealers.reduce((m, d) => Math.max(m, toNum(d.rank, 0)), 0) + 1;
+              match = { rank: nextRank, dealer: name, tier: 'Tier D', fy25: 0, fy26: 0, q4: rec, jan: Math.round(rec * 0.3), feb: Math.round(rec * 0.325), mar: Math.max(0, rec - Math.round(rec * 0.625)) };
+              state.dealers.push(match);
+              saveState();
+              populateEntrySelect();
+            }
+            document.getElementById('entryDealerSelect').value = String(match.rank);
+            document.getElementById('entryTypeSelect').value = 'order';
+            if (rec > 0) document.getElementById('entryAmountInput').value = String(rec);
+            switchTab('entry');
+          });
+        });
+      }
+
+      function rebalanceAll(newTarget, weights) {
+        const cleanTarget = Math.max(0, toNum(newTarget, 0));
+        const currentSum = state.dealers.reduce((s, d) => s + toNum(d.q4, 0), 0);
+        if (currentSum <= 0 || state.dealers.length === 0) return;
+
+        let runningQ4 = 0;
+        state.dealers.forEach((d, idx) => {
+          const share = toNum(d.q4, 0) / currentSum;
+          const q4 = idx === state.dealers.length - 1 ? Math.max(0, Math.round(cleanTarget - runningQ4)) : Math.round(cleanTarget * share);
+          runningQ4 += q4;
+          const jan = Math.round(q4 * weights[0]);
+          const feb = Math.round(q4 * weights[1]);
+          const mar = Math.max(0, q4 - jan - feb);
+          d.q4 = q4; d.jan = jan; d.feb = feb; d.mar = mar;
+        });
+        saveState();
+        refreshAll();
+        showToast(`Rebalanced Q4 target to ${formatINR(cleanTarget)}.`);
+      }
+
+      function parseCSVRows(text) {
+        const lines = text.split(/\r?\n/).filter((l) => l.trim());
+        if (lines.length < 2) return [];
+        const splitLine = (line) => {
+          const out = []; let cur = ''; let q = false;
+          for (let i = 0; i < line.length; i++) {
+            const c = line[i];
+            if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+            else if (c === ',' && !q) { out.push(cur.trim()); cur = ''; }
+            else cur += c;
+          }
+          out.push(cur.trim());
+          return out;
+        };
+        const headers = splitLine(lines[0]).map((h) => h.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+        return lines.slice(1).map((line) => {
+          const cols = splitLine(line);
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = cols[i] ?? ''; });
+          return obj;
+        });
+      }
+
+      function parseUploadInput(rawText) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) throw new Error('Empty input');
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          const parsed = JSON.parse(trimmed);
+          return Array.isArray(parsed) ? parsed : (Array.isArray(parsed.active) ? parsed.active : []);
+        }
+        return parseCSVRows(trimmed);
+      }
+
+      function previewUpload() {
+        const box = document.getElementById('uploadPreviewBox');
+        try {
+          const rows = parseUploadInput(document.getElementById('uploadPasteTextarea').value);
+          pendingUploadRows = rows;
+          const valid = rows.filter((r) => String(r.dealer || r.name || '').trim().length > 0);
+          box.classList.remove('hidden');
+          box.innerHTML = `<div class="font-semibold text-[#1E3A5F]">Valid rows: ${valid.length} / ${rows.length}</div>
+            <div class="text-slate-600">${valid.slice(0, 3).map((r) => escapeHtml(r.dealer || r.name)).join(' · ') || 'No dealer names detected'}</div>`;
+          return valid;
+        } catch (err) {
+          pendingUploadRows = [];
+          box.classList.remove('hidden');
+          box.innerHTML = `<div class="font-semibold text-rose-700">Parse error: ${escapeHtml(err.message)}</div>`;
+          return null;
+        }
+      }
+
+      function exportCSV() {
+        const headers = ['Rank','Dealer','Tier','Q4_Target','Jan','Feb','Mar','Orders','Rem_Target','Collected','Coll_Gap','Status'];
+        const rows = state.dealers.map((d) => {
+          const e = getEdit(d.rank);
+          const ord = e.janOrd + e.febOrd + e.marOrd;
+          const col = e.janCol + e.febCol + e.marCol;
+          return [
+            d.rank, `"${d.dealer.replace(/"/g, '""')}"`, d.tier,
+            d.q4, d.jan, d.feb, d.mar, ord, d.q4 - ord, col, d.q4 - col, e.status
+          ].join(',');
+        });
+        const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'PHS_Q4_2027_Dealers.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported CSV.');
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`)?.classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isActive = btn.dataset.tab === tab;
+          btn.className = `tab-btn touch-target flex-1 py-2.5 px-3 rounded-lg text-sm font-semibold transition cursor-pointer ${
+            isActive ? 'bg-[#1E3A5F] text-white' : 'text-slate-600 hover:bg-slate-100'
+          }`;
+        });
+        document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+          const isActive = btn.dataset.tab === tab;
+          btn.className = `bottom-nav-btn touch-target flex flex-col items-center justify-center rounded-xl text-[11px] cursor-pointer ${
+            isActive ? 'bg-[#1E3A5F] text-white font-bold' : 'text-slate-600 font-semibold'
+          }`;
+        });
+        if (tab === 'overview') renderOverview();
+        if (tab === 'dealers') renderDealers();
+        if (tab === 'entry') renderActivityLog();
+        if (tab === 'dormant') renderDormant();
+      }
+
+      function refreshAll() {
+        renderKPIs();
+        renderOverview();
+        renderDealers();
+        renderActivityLog();
+        renderDormant();
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        populateEntrySelect();
+        refreshAll();
+
+        document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('undoLastEditBtn').addEventListener('click', undoLastEdit);
+
+        // Dealer Edit Modal wiring
+        let modalSnapshotPushed = false;
+        const syncModalToState = () => {
+          if (editingRank === null) return;
+          const d = state.dealers.find((x) => x.rank === editingRank);
+          if (!d) return;
+          if (!modalSnapshotPushed) {
+            pushUndoSnapshot();
+            modalSnapshotPushed = true;
+          }
+          const e = ensureEdit(editingRank);
+          e.janOrd = Math.max(0, toNum(document.getElementById('modalJanOrd').value, 0));
+          e.febOrd = Math.max(0, toNum(document.getElementById('modalFebOrd').value, 0));
+          e.marOrd = Math.max(0, toNum(document.getElementById('modalMarOrd').value, 0));
+          e.janCol = Math.max(0, toNum(document.getElementById('modalJanCol').value, 0));
+          e.febCol = Math.max(0, toNum(document.getElementById('modalFebCol').value, 0));
+          e.marCol = Math.max(0, toNum(document.getElementById('modalMarCol').value, 0));
+          saveState();
+          updateModalReductionPreview(d);
+          renderKPIs();
+          renderDealers();
+        };
+
+        document.querySelectorAll('.modal-live-input').forEach((inp) => {
+          inp.addEventListener('input', syncModalToState);
+        });
+
+        document.querySelectorAll('.edit-quick-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (editingRank === null) return;
+            const month = document.getElementById('editModalMonth').value;
+            const deltaType = btn.dataset.deltaType;
+            const delta = toNum(btn.dataset.delta, 0);
+            const id = `modal${month.charAt(0).toUpperCase() + month.slice(1)}${deltaType === 'ord' ? 'Ord' : 'Col'}`;
+            const inp = document.getElementById(id);
+            if (!inp) return;
+            inp.value = String(Math.max(0, toNum(inp.value, 0) + delta));
+            syncModalToState();
+          });
+        });
+
+        document.getElementById('applyDealerTargetBtn').addEventListener('click', () => {
+          if (editingRank === null) return;
+          const d = state.dealers.find((x) => x.rank === editingRank);
+          if (!d) return;
+          const next = Math.max(0, toNum(document.getElementById('modalQ4Target').value, 0));
+          pushUndoSnapshot();
+          const old = Math.max(0, toNum(d.q4, 0));
+          const weights = old > 0 ? [d.jan / old, d.feb / old, d.mar / old] : [0.30, 0.325, 0.375];
+          d.q4 = next;
+          d.jan = Math.round(next * weights[0]);
+          d.feb = Math.round(next * weights[1]);
+          d.mar = Math.max(0, next - d.jan - d.feb);
+          saveState(); refreshAll(); openDealerModal(editingRank);
+          showToast('Dealer target updated. Collection gap recalculated automatically.');
+        });
+
+        document.getElementById('deleteDealerBtn').addEventListener('click', () => {
+          if (editingRank === null) return;
+          const d = state.dealers.find((x) => x.rank === editingRank);
+          if (!d) return;
+          const others = state.dealers.filter((x) => x.rank !== editingRank);
+          if (!others.length) return showToast('Cannot delete the only active dealer.');
+          const e = getEdit(editingRank);
+          const amounts = { janOrd:e.janOrd, febOrd:e.febOrd, marOrd:e.marOrd, janCol:e.janCol, febCol:e.febCol, marCol:e.marCol };
+          const total = Object.values(amounts).reduce((a,b)=>a+b,0);
+          if (!confirm(`Delete ${d.dealer}? Its ${formatINR(total)} in orders and collections will be distributed equally across the ${others.length} remaining dealers. The dealer target itself will be removed.`)) return;
+          pushUndoSnapshot();
+          for (const [field, amount] of Object.entries(amounts)) {
+            const each = Math.floor(amount / others.length);
+            let remainder = amount - each * others.length;
+            others.forEach((dealer) => {
+              const targetEdit = ensureEdit(dealer.rank);
+              targetEdit[field] = toNum(targetEdit[field], 0) + each + (remainder-- > 0 ? 1 : 0);
+            });
+          }
+          state.dealers = others;
+          delete state.edits[editingRank];
+          state.logs = state.logs.filter((log) => toNum(log.rank, -1) !== editingRank && String(log.dealer || '').toLowerCase() !== d.dealer.toLowerCase());
+          const removedName = d.dealer;
+          editingRank = null;
+          document.getElementById('dealerEditModal').classList.add('hidden');
+          saveState(); populateEntrySelect(); refreshAll();
+          showToast(`${removedName} deleted; orders and collections distributed across ${others.length} dealers.`);
+        });
+
+        document.getElementById('resetDealerModalBtn').addEventListener('click', () => {
+          if (editingRank === null) return;
+          pushUndoSnapshot();
+          state.edits[editingRank] = { janOrd: 0, febOrd: 0, marOrd: 0, janCol: 0, febCol: 0, marCol: 0, status: 'Not Started' };
+          saveState();
+          modalSnapshotPushed = false;
+          openDealerModal(editingRank);
+          refreshAll();
+          showToast('Dealer reset to zero.');
+        });
+
+        const closeModal = () => {
+          modalSnapshotPushed = false;
+          editingRank = null;
+          document.getElementById('dealerEditModal').classList.add('hidden');
+        };
+        document.getElementById('closeEditModalBtn').addEventListener('click', closeModal);
+        document.getElementById('doneEditModalBtn').addEventListener('click', () => {
+          closeModal();
+          refreshAll();
+          showToast('Saved.');
+        });
+
+        ['dealerSearch', 'tierFilter', 'statusFilter'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', renderDealers);
+          document.getElementById(id).addEventListener('change', renderDealers);
+        });
+
+        document.getElementById('applyTargetRebalanceBtn').addEventListener('click', () => {
+          const val = toNum(document.getElementById('q4TargetInput').value, 0);
+          if (val <= 0) return showToast('Enter a positive Q4 target.');
+          rebalanceAll(val, [0.30, 0.325, 0.375]);
+        });
+        document.getElementById('rebalanceRampBtn').addEventListener('click', () => rebalanceAll(computeTotals().target, [0.30, 0.325, 0.375]));
+        document.getElementById('rebalanceEqualBtn').addEventListener('click', () => rebalanceAll(computeTotals().target, [1/3, 1/3, 1/3]));
+
+        document.getElementById('saveEntryBtn').addEventListener('click', () => {
+          const rank = toNum(document.getElementById('entryDealerSelect').value, 0);
+          const type = document.getElementById('entryTypeSelect').value === 'order' ? 'order' : 'payment';
+          const month = VALID_MONTHS.includes(document.getElementById('entryMonthSelect').value) ? document.getElementById('entryMonthSelect').value : 'jan';
+          const amount = toNum(document.getElementById('entryAmountInput').value, 0);
+          const modeRef = (document.getElementById('entryModeRefInput').value || '').trim();
+          const date = document.getElementById('entryDateInput').value || new Date().toISOString().slice(0, 10);
+          const notes = (document.getElementById('entryNotesInput').value || '').trim();
+          const dealerObj = state.dealers.find((d) => d.rank === rank);
+          if (!dealerObj || amount <= 0) return showToast('Select a dealer and enter an amount > 0.');
+
+          const e = ensureEdit(rank);
+          const key = type === 'payment' ? `${month}Col` : `${month}Ord`;
+          e[key] = toNum(e[key], 0) + amount;
+          state.logs.unshift({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            type, rank, dealer: dealerObj.dealer, month, amount, modeRef, date, notes
+          });
+          saveState();
+          document.getElementById('entryAmountInput').value = '';
+          document.getElementById('entryNotesInput').value = '';
+          refreshAll();
+          showToast(`${type === 'payment' ? 'Payment' : 'Order'} saved for ${dealerObj.dealer}.`);
+        });
+
+        document.getElementById('logFilterSelect').addEventListener('change', renderActivityLog);
+        document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+          const ta = document.getElementById('whatsappPreview');
+          ta.select();
+          try { document.execCommand('copy'); showToast('WhatsApp summary copied.'); }
+          catch (e) { showToast('Copy manually from the preview box.'); }
+        });
+
+        // Upload modal
+        const uploadModal = document.getElementById('uploadModal');
+        const openUpload = () => { uploadModal.classList.remove('hidden'); previewUpload(); };
+        document.getElementById('openUploadBtn').addEventListener('click', openUpload);
+        document.getElementById('dealersUploadBtn').addEventListener('click', openUpload);
+        document.getElementById('closeUploadBtn').addEventListener('click', () => uploadModal.classList.add('hidden'));
+        document.getElementById('cancelUploadBtn').addEventListener('click', () => uploadModal.classList.add('hidden'));
+        document.getElementById('uploadPasteTextarea').addEventListener('input', previewUpload);
+
+        document.getElementById('uploadFileInput').addEventListener('change', async (ev) => {
+          const file = ev.target.files?.[0];
+          if (!file) return;
+          try {
+            document.getElementById('uploadPasteTextarea').value = await file.text();
+            previewUpload();
+          } catch (err) {
+            showToast('Failed to read file.');
+          }
+        });
+
+        document.getElementById('downloadSampleCsvBtn').addEventListener('click', () => {
+          const csv = 'dealer,tier,q4_target,jan,feb,mar,orders,collected\nNEW MAHAPRABHU ENTERPRISE,Tier A,1650000,495000,536250,618750,250000,150000\nSAMPLE DEALER,Tier C,120000,36000,39000,45000,0,0';
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'PHS_Sample_Upload.csv';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('applyUploadBtn').addEventListener('click', () => {
+          const valid = previewUpload();
+          if (!valid || !valid.length) return showToast('No valid rows to import.');
+          const mode = document.getElementById('uploadModeSelect').value;
+          const allowNew = document.getElementById('allowNewDealersCheckbox').checked;
+          const base = mode === 'replace' ? [] : state.dealers.map((d) => ({ ...d }));
+          const idxByName = new Map(base.map((d, i) => [d.dealer.toLowerCase(), i]));
+          let updated = 0, added = 0;
+
+          for (const r of valid) {
+            const name = String(r.dealer || r.name || '').trim();
+            const key = name.toLowerCase();
+            const q4 = toNum(r.q4_target ?? r.q4, 0);
+            const jan = toNum(r.jan, Math.round(q4 * 0.30));
+            const feb = toNum(r.feb, Math.round(q4 * 0.325));
+            const mar = toNum(r.mar, Math.max(0, q4 - jan - feb));
+            const ord = toNum(r.orders, 0);
+            const col = toNum(r.collected, 0);
+
+            if (idxByName.has(key)) {
+              const idx = idxByName.get(key);
+              const existing = base[idx];
+              base[idx] = { ...existing, q4: q4 || (jan + feb + mar) || existing.q4, jan, feb, mar };
+              if (ord > 0 || col > 0) {
+                const e = ensureEdit(existing.rank);
+                e.janOrd = toNum(e.janOrd, 0) + ord;
+                e.janCol = toNum(e.janCol, 0) + col;
+              }
+              updated++;
+            } else if (allowNew) {
+              const nextRank = base.reduce((m, d) => Math.max(m, toNum(d.rank, 0)), 0) + 1;
+              base.push({
+                rank: nextRank, dealer: name.toUpperCase(),
+                tier: ['Tier A','Tier B','Tier C','Tier D'].includes(r.tier) ? r.tier : 'Tier D',
+                fy25: toNum(r.fy25, 0), fy26: toNum(r.fy26, 0),
+                q4: q4 || (jan + feb + mar), jan, feb, mar
+              });
+              if (ord > 0 || col > 0) {
+                const e = ensureEdit(nextRank);
+                e.janOrd = ord; e.janCol = col;
+              }
+              added++;
+            }
+          }
+
+          state.dealers = base;
+          saveState();
+          uploadModal.classList.add('hidden');
+          populateEntrySelect();
+          refreshAll();
+          showToast(`Imported: ${updated} updated, ${added} added.`);
+        });
+
+        // Safe Repair modal
+        const repairModal = document.getElementById('repairModal');
+        document.getElementById('safeRepairBtn').addEventListener('click', () => repairModal.classList.remove('hidden'));
+        document.getElementById('cancelRepairBtn').addEventListener('click', () => repairModal.classList.add('hidden'));
+        document.getElementById('confirmRepairBtn').addEventListener('click', () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          state = createDefaultState();
+          saveState();
+          repairModal.classList.add('hidden');
+          populateEntrySelect();
+          refreshAll();
+          showToast('Storage repaired and verified baseline reloaded.');
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+        document.getElementById('toastCloseBtn').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
+
+        // Add New Dealer modal wiring
+        const addDealerModal = document.getElementById('addDealerModal');
+        const applyAutoSplitNewDealer = () => {
+          const q4 = Math.max(0, toNum(document.getElementById('newDealerQ4').value, 0));
+          const jan = Math.round(q4 * 0.30);
+          const feb = Math.round(q4 * 0.325);
+          const mar = Math.max(0, q4 - jan - feb);
+          document.getElementById('newDealerJan').value = String(jan);
+          document.getElementById('newDealerFeb').value = String(feb);
+          document.getElementById('newDealerMar').value = String(mar);
+        };
+        const openAddDealerModal = () => {
+          document.getElementById('newDealerName').value = '';
+          document.getElementById('newDealerTier').value = 'Tier C';
+          document.getElementById('newDealerQ4').value = '';
+          document.getElementById('newDealerJan').value = '0';
+          document.getElementById('newDealerFeb').value = '0';
+          document.getElementById('newDealerMar').value = '0';
+          document.getElementById('newDealerOrders').value = '';
+          document.getElementById('newDealerCollected').value = '';
+          addDealerModal.classList.remove('hidden');
+          document.getElementById('newDealerName').focus();
+        };
+        const closeAddDealerModal = () => addDealerModal.classList.add('hidden');
+
+        document.getElementById('addDealerBtn').addEventListener('click', openAddDealerModal);
+        document.getElementById('closeAddDealerBtn').addEventListener('click', closeAddDealerModal);
+        document.getElementById('cancelAddDealerBtn').addEventListener('click', closeAddDealerModal);
+        document.getElementById('newDealerQ4').addEventListener('input', applyAutoSplitNewDealer);
+        document.getElementById('autoSplitNewDealerBtn').addEventListener('click', applyAutoSplitNewDealer);
+
+        document.getElementById('saveAddDealerBtn').addEventListener('click', () => {
+          const rawName = (document.getElementById('newDealerName').value || '').trim().toUpperCase();
+          if (!rawName) return showToast('Enter a dealer name.');
+
+          const duplicate = state.dealers.some((d) => d.dealer.toLowerCase() === rawName.toLowerCase());
+          if (duplicate) return showToast('A dealer with this name already exists.');
+
+          const tierRaw = document.getElementById('newDealerTier').value;
+          const tier = ['Tier A', 'Tier B', 'Tier C', 'Tier D'].includes(tierRaw) ? tierRaw : 'Tier D';
+          const jan = Math.max(0, toNum(document.getElementById('newDealerJan').value, 0));
+          const feb = Math.max(0, toNum(document.getElementById('newDealerFeb').value, 0));
+          const mar = Math.max(0, toNum(document.getElementById('newDealerMar').value, 0));
+          const q4Input = Math.max(0, toNum(document.getElementById('newDealerQ4').value, 0));
+          const q4 = q4Input > 0 ? q4Input : (jan + feb + mar);
+          if (q4 <= 0) return showToast('Enter a Q4 sales target > 0.');
+
+          const openOrd = Math.max(0, toNum(document.getElementById('newDealerOrders').value, 0));
+          const openCol = Math.max(0, toNum(document.getElementById('newDealerCollected').value, 0));
+
+          pushUndoSnapshot();
+          const nextRank = state.dealers.reduce((m, d) => Math.max(m, toNum(d.rank, 0)), 0) + 1;
+          state.dealers.push({
+            rank: nextRank,
+            dealer: rawName,
+            tier,
+            fy25: 0,
+            fy26: 0,
+            q4,
+            jan,
+            feb,
+            mar
+          });
+
+          if (openOrd > 0 || openCol > 0) {
+            const e = ensureEdit(nextRank);
+            e.janOrd = openOrd;
+            e.janCol = openCol;
+            e.status = 'In Progress';
+          }
+
+          saveState();
+          closeAddDealerModal();
+          populateEntrySelect();
+          refreshAll();
+          showToast(`Added ${rawName} (#${nextRank}).`);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
